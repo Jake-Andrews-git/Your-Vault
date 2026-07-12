@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="yv-auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="yv-auth-brand mx-auto mb-3" aria-hidden="true">YV</div>
+        <h1 class="yv-auth-title h4 mb-1">Regenerate Backup Codes</h1>
+      </div>
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      <div class="alert alert-warning" role="alert">
+        This will replace your existing backup codes. Enter a current TOTP code or an unused backup code to continue.
+      </div>
+      <form method="post" action="/web/mfa/backup-codes/regenerate">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+        <div class="mb-4">
+          <label class="form-label" for="code">Verification code</label>
+          <input class="form-control" type="text" id="code" name="code" autocomplete="one-time-code" required>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <button class="btn btn-primary flex-grow-1" type="submit">Regenerate Codes</button>
+          <a class="btn btn-secondary flex-grow-1" href="/web/account">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

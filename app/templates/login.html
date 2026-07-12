@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="yv-auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="yv-auth-brand mx-auto mb-3" aria-hidden="true">YV</div>
+        <h1 class="yv-auth-title h4 mb-1">Login</h1>
+        <p class="yv-auth-lead mb-0">Sign in to your secure vault</p>
+      </div>
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      <form method="post" action="/web/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" type="email" id="email" name="email" value="{{ email or '' }}" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Login</button>
+      </form>
+      <div class="text-center mt-4 yv-auth-footer">
+        <a href="/web/register">Create an account</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

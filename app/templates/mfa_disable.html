@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="yv-auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="yv-auth-brand mx-auto mb-3" aria-hidden="true">YV</div>
+        <h1 class="yv-auth-title h4 mb-1">Disable Two-Factor Authentication</h1>
+        <p class="yv-auth-lead mb-0">Enter a current TOTP code or an unused backup code to disable MFA</p>
+      </div>
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      <form method="post" action="/web/mfa/disable">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+        <div class="mb-4">
+          <label class="form-label" for="code">Code</label>
+          <input class="form-control" type="text" id="code" name="code" required>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <button class="btn btn-danger flex-grow-1" type="submit">Disable MFA</button>
+          <a class="btn btn-secondary flex-grow-1" href="/web/vault">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

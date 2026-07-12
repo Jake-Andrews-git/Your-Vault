@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="yv-form-page">
+    <h1 class="yv-page-title">Edit Vault Item</h1>
+
+    {% if from_health %}
+      <div class="alert alert-info" role="alert">
+        You arrived here from the Password Health dashboard. Update the password below to resolve the issue.
+      </div>
+    {% endif %}
+    {% if error %}
+      <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/web/vault/{{ item.id }}/edit">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+
+      <div class="card yv-card mb-3">
+        <div class="card-header">Item details</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <input class="form-control" type="text" id="name" name="name" value="{{ name or item.name }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="website_url">Website URL</label>
+            <input class="form-control" type="url" id="website_url" name="website_url" value="{{ website_url or '' }}" placeholder="https://example.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="login_username">Login / Username</label>
+            <input class="form-control" type="text" id="login_username" name="login_username" value="{{ login_username or '' }}" placeholder="email or username">
+          </div>
+          <div class="mb-0">
+            <label class="form-label" for="kind">Kind</label>
+            {% set k = (kind or item.kind or '')|lower %}
+            <select class="form-select" id="kind" name="kind" required data-kind-select>
+              <option value="password" {% if k == 'password' %}selected{% endif %}>password</option>
+              <option value="login" {% if k == 'login' %}selected{% endif %}>login</option>
+              <option value="credential" {% if k == 'credential' %}selected{% endif %}>credential</option>
+              <option value="note" {% if k == 'note' %}selected{% endif %}>note</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card yv-card mb-3" id="secret-card">
+        <div class="card-header" id="secret-card-header">Secret</div>
+        <div class="card-body">
+          <label class="form-label" for="plaintext" id="plaintext-label">New Plaintext (optional)</label>
+          <div class="input-group mb-1">
+            <textarea class="form-control" id="plaintext" name="plaintext" rows="4"
+                      data-strength="vault" data-strength-target="strength-feedback-edit"
+                      placeholder="Leave blank to keep current"></textarea>
+          </div>
+          <div id="generator-controls">
+            <button type="button" class="btn btn-sm btn-outline-secondary mb-2"
+                    data-generate data-target="plaintext" data-length="20">Generate Password</button>
+          </div>
+          <div id="strength-feedback-edit" class="yv-strength-feedback yv-d-none">
+            <div class="progress mb-1">
+              <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <span class="strength-label badge text-bg-secondary">-</span>
+            <ul class="strength-reasons small mt-1 mb-0"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="yv-form-actions">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-secondary" href="/web/vault/{{ item.id }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

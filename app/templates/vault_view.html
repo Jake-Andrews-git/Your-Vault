@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+  {# Prefer vault_meta (no raw plaintext in context). Fallback if routes.py was not updated on deploy. #}
+  {% if vault_meta is defined %}
+    {% set meta = vault_meta %}
+  {% elif plaintext is defined %}
+    {% set meta = plaintext | vault_plaintext_meta %}
+  {% else %}
+    {% set meta = {"raw": "", "is_json": false, "fields": {}} %}
+  {% endif %}
+  {% set is_note = (item.kind or '')|lower == 'note' %}
+  {% set show_url = item.website_url or (meta.is_json and (meta.fields.url or meta.fields.website)) %}
+  {% set show_login = item.login_username or (meta.is_json and (meta.fields.username or meta.fields.email or meta.fields.login)) %}
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
+    <div class="d-flex align-items-start gap-2">
+      <form method="post" action="/web/vault/{{ item.id }}/favorite" class="d-inline m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+        <button type="submit" class="yv-favorite-btn{% if item.is_favorite %} active{% endif %}" aria-label="Toggle favourite">
+          {% if item.is_favorite %}
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          {% else %}
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          {% endif %}
+        </button>
+      </form>
+      <div>
+        <h1 class="yv-page-title mb-1">{{ item.name }}</h1>
+        <span class="badge text-bg-secondary">{{ item.kind }}</span>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="/web/vault/{{ item.id }}/edit">Edit</a>
+      <form method="post" action="/web/vault/{{ item.id }}/delete" class="d-inline m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+        <button class="btn btn-outline-danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {# Main column  #}
+    <div class="col-lg-8">
+      {# Website, model column takes priority, then JSON fallback #}
+      {% if show_url %}
+      <div class="yv-card mb-3">
+        <div class="card-header">Website</div>
+        <div class="card-body">
+          <p class="mb-0 yv-break-all">{{ item.website_url or meta.fields.url or meta.fields.website }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {# Login model column takes priority, then JSON fallback #}
+      {% if show_login %}
+      <div class="yv-card mb-3">
+        <div class="card-header">Login</div>
+        <div class="card-body">
+          <p class="mb-0">{{ item.login_username or meta.fields.username or meta.fields.email or meta.fields.login }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {# Notes from JSON (only if not a note item) #}
+      {% if not is_note and meta.is_json and meta.fields.notes %}
+      <div class="yv-card mb-3">
+        <div class="card-header">Notes</div>
+        <div class="card-body">
+          <p class="mb-0 yv-pre-wrap">{{ meta.fields.notes }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {# Secret / Note value #}
+      <div class="card yv-card yv-secret-card">
+        <div class="card-header">{{ "Note" if is_note else "Secret" }}</div>
+        <div class="card-body">
+          <div class="yv-secret-toolbar">
+            {% if not is_note %}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-reveal-target="yv-plaintext-pre">Reveal</button>
+            {% endif %}
+            <button type="button" class="btn btn-sm btn-primary" data-copy-target="yv-plaintext-pre" id="yv-copy-plaintext-btn">Copy</button>
+          </div>
+          <pre
+            class="yv-secret-pre yv-secret-unloaded{% if not is_note %} yv-masked{% endif %}"
+            id="yv-plaintext-pre"
+            data-secret-url="/web/vault/{{ item.id }}/secret"
+            data-secret-loaded="0"
+            data-secret-placeholder="{{ 'Loading…' if is_note else 'Hidden — click Reveal to load the secret' }}"
+            {% if is_note %}data-secret-autoload="1"{% endif %}
+          >{{ 'Loading…' if is_note else 'Hidden — click Reveal to load the secret' }}</pre>
+        </div>
+      </div>
+    </div>
+
+    {# Context column#}
+    <div class="col-lg-4">
+      <div class="yv-context-card mb-3">
+        <div class="card-header">Details</div>
+        <div class="card-body">
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">Kind</span>
+            <span class="yv-meta-value">{{ item.kind }}</span>
+          </div>
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">Item ID</span>
+            <span class="yv-meta-value">{{ item.id }}</span>
+          </div>
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">Last updated</span>
+            <span class="yv-meta-value">{{ item.updated_at }}</span>
+          </div>
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">Created</span>
+            <span class="yv-meta-value">{{ item.created_at }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="yv-context-card">
+        <div class="card-header">Security</div>
+        <div class="card-body">
+          <span class="yv-security-chip">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Encrypted at rest
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="yv-auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="yv-auth-brand mx-auto mb-3" aria-hidden="true">YV</div>
+        <h1 class="yv-auth-title h4 mb-1">Enable Two-Factor Authentication</h1>
+        <p class="yv-auth-lead mb-0">Scan the QR code with your authenticator app</p>
+      </div>
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      <div class="yv-card mb-4">
+        <div class="card-body py-4">
+          <ol class="mb-4 text-start">
+            <li>Open your authenticator app (e.g. Google Authenticator, Authy, or Microsoft Authenticator).</li>
+            <li>Tap the <strong>+</strong> button and choose <strong>Scan a QR code</strong>.</li>
+            <li>Point your camera at the QR code below to add YourVault to your app.</li>
+            <li>Enter the six-digit code displayed in your authenticator app into the field below and press <strong>Verify and Enable MFA</strong>.</li>
+          </ol>
+          {% if qr_svg %}
+          <div class="text-center mb-3">
+            <div class="yv-qr-wrap">{{ qr_svg | safe }}</div>
+          </div>
+          {% endif %}
+          <p class="small mb-2 text-center yv-text-muted-var">Can't scan? Enter this key manually in your authenticator app:</p>
+          <p class="mb-0 text-center"><code class="user-select-all yv-secret-key">{{ secret }}</code></p>
+        </div>
+      </div>
+      <form method="post" action="/web/mfa/setup">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+        <div class="mb-4">
+          <label class="form-label" for="otp">Enter the six-digit code from your authenticator app</label>
+          <input class="form-control" type="text" id="otp" name="otp" autocomplete="one-time-code" required>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <button class="btn btn-primary flex-grow-1" type="submit">Verify and Enable MFA</button>
+          <a class="btn btn-secondary flex-grow-1" href="/web/vault">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

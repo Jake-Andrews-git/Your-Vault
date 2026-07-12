@@ -1,0 +1,101 @@
+# ------------------------
+# Python build/runtime
+# ------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.env
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution/packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+*.egg
+MANIFEST
+
+# Unit test/coverage reports
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+
+# Type checker caches
+.mypy_cache/
+.pytype/
+.pyre/
+
+# ------------------------
+# Project-specific ignores
+# ------------------------
+
+# Databases (local dev only — use PostgreSQL in production)
+*.db
+*.sqlite
+
+# Local project notes and generated evidence
+LOGBOOK.md
+generate_logbook.py
+/docs/
+/output/
+report.html
+results.xml
+
+# Local scratch/export folders
+/db/
+/Dump/
+
+# Secrets & configs
+/secrets/*
+config.json
+
+# Certificates/keys (SSL, JWT, etc.)
+*.pem
+*.crt
+*.key
+
+# Local logs
+*.log
+
+# ------------------------
+# IDE / Editor junk
+# ------------------------
+# VS Code
+.vscode/
+
+# PyCharm / JetBrains
+.idea/
+
+# Spyder
+.spyderproject
+.spyproject
+
+# Rope
+.ropeproject
+
+# Cursor
+.cursor/
+.cursorignore
+.cursorindexingignore
+
+# Placeholder not needed once static assets exist
+app/static/.gitkeep
+
+# ------------------------
+# Documentation / misc
+# ------------------------
+site/
+docs/_build/

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="yv-auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="yv-auth-brand mx-auto mb-3" aria-hidden="true">YV</div>
+        <h1 class="yv-auth-title h4 mb-1">Backup Codes</h1>
+      </div>
+      <div class="alert alert-warning" role="alert">
+        Save these codes in a secure place. Each code can only be used once.
+        You will not be able to view them again.
+      </div>
+      <div class="yv-card mb-4">
+        <div class="card-body">
+          <ul class="list-unstyled mb-0 yv-backup-codes">
+            {% for code in codes %}
+              <li class="py-2 border-bottom border-light-subtle"><code class="fs-6">{{ code }}</code></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% if download_available %}
+        <div class="mb-3">
+          <a class="btn btn-outline-primary w-100" href="{{ download_url or '/web/mfa/backup-codes/download' }}">Download .txt (one-time)</a>
+        </div>
+      {% endif %}
+      <a class="btn btn-primary w-100" href="/web/vault">Continue to Vault</a>
+    </div>
+  </div>
+{% endblock %}

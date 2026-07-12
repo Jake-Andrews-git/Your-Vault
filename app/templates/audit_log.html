@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="yv-page-title mb-4">Audit Log</h1>
+
+  {#Chain integrity banner #}
+  {% if chain.valid %}
+    <div class="alert alert-success d-flex align-items-center" role="alert">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="me-2 flex-shrink-0" viewBox="0 0 16 16">
+        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
+      </svg>
+      <div>
+        <strong>Chain intact</strong> &mdash; {{ chain.total_entries }} entr{{ "y" if chain.total_entries == 1 else "ies" }} verified, no tampering detected.
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-danger d-flex align-items-center" role="alert">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="me-2 flex-shrink-0" viewBox="0 0 16 16">
+        <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+      </svg>
+      <div>
+        <strong>Tampering detected!</strong> {{ chain.message }}
+      </div>
+    </div>
+  {% endif %}
+
+  {# How it works#}
+  <div class="card yv-card mb-4">
+    <div class="card-header">How tamper-evident logging works</div>
+    <div class="card-body">
+      <p class="mb-0 small yv-text-muted-var">
+        Every security event is recorded as a hash-chained log entry.
+        Each entry contains an HMAC-SHA256 digest computed over its own data
+        plus the hash of the previous entry. If any row is modified, inserted,
+        or deleted, the chain breaks and the banner above turns red.
+      </p>
+    </div>
+  </div>
+
+  {# Event table #}
+  {% if entries %}
+    <div class="yv-table-wrap">
+      <table class="table table-sm yv-table align-middle">
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Action</th>
+            <th>Detail</th>
+            <th>IP</th>
+            <th class="text-end">Hash (first 12)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+            <tr>
+              <td class="text-nowrap">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td><code>{{ e.action }}</code></td>
+              <td class="small yv-text-muted-var">{{ e.detail or '—' }}</td>
+              <td class="small text-nowrap">{{ e.ip_address or '—' }}</td>
+              <td class="text-end"><code class="small">{{ e.entry_hash[:12] }}…</code></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info" role="alert">
+      No audit events recorded yet.
+    </div>
+  {% endif %}
+
+  <div class="mt-4">
+    <a class="btn btn-secondary" href="/web/account">&larr; Back to Account</a>
+  </div>
+{% endblock %}

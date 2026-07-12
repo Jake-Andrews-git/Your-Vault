@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="yv-auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="yv-auth-brand mx-auto mb-3" aria-hidden="true">YV</div>
+        <h1 class="yv-auth-title h4 mb-1">Two-Factor Authentication</h1>
+        <p class="yv-auth-lead mb-0">Enter the code from your authenticator app or a backup code</p>
+      </div>
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+      <form method="post" action="/web/mfa/verify">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default(request.cookies.get('csrf_token', ''), true) }}">
+        <div class="mb-4">
+          <label class="form-label" for="code">Code</label>
+          <input class="form-control form-control-lg text-center" type="text" id="code" name="code" autocomplete="one-time-code" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Verify</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

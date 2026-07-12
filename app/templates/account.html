@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="yv-page-title mb-4">Account</h1>
+
+  {% if success == "password_changed" %}
+    <div class="alert alert-success" role="alert">Password changed successfully.</div>
+  {% endif %}
+
+  {# Onboarding: MFA nudge  #}
+  {% if not user.mfa_enabled %}
+  <div class="yv-callout" data-callout-key="mfa-nudge">
+    <div class="yv-callout-body">
+      <p class="yv-callout-title">Strengthen your account</p>
+      <p class="yv-callout-text">Enable two-factor authentication for an extra layer of security. It only takes a minute.</p>
+    </div>
+    <button type="button" class="yv-callout-dismiss" data-callout-dismiss aria-label="Dismiss">&times;</button>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {#Profile card  #}
+      <div class="card yv-card mb-4">
+        <div class="card-header">Profile</div>
+        <div class="card-body">
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">Email</span>
+            <span class="yv-meta-value">{{ user.email }}</span>
+          </div>
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">MFA</span>
+            <span class="yv-meta-value">
+              {% if user.mfa_enabled %}
+                <span class="badge text-bg-success">Enabled</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Disabled</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">Lockout</span>
+            <span class="yv-meta-value">
+              {% if lockout_message %}
+                <span class="text-warning fw-semibold">Locked</span>
+              {% else %}
+                <span class="text-success fw-semibold">Not locked</span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {% if lockout_message %}
+        <div class="alert alert-warning" role="alert">{{ lockout_message }}</div>
+      {% endif %}
+
+      {# Actions #}
+      <div class="card yv-card">
+        <div class="card-header">Security &amp; passwords</div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" href="/web/account/password">Change Password</a>
+            <a class="btn btn-outline-danger" href="/web/account/password-health">Password Health</a>
+            <a class="btn btn-outline-secondary" href="/web/account/audit-log">Audit Log</a>
+            {% if user.mfa_enabled %}
+              <a class="btn btn-outline-warning" href="/web/mfa/disable">Disable MFA</a>
+              <a class="btn btn-outline-secondary" href="/web/mfa/backup-codes/regenerate">Regenerate Backup Codes</a>
+            {% else %}
+              <a class="btn btn-outline-primary" href="/web/mfa/setup">Set Up MFA</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# Context column #}
+    <div class="col-lg-4">
+      <div class="yv-context-card">
+        <div class="card-header">Security status</div>
+        <div class="card-body">
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">MFA</span>
+            <span class="yv-meta-value">
+              {% if user.mfa_enabled %}
+                <span class="yv-security-chip">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Protected
+                </span>
+              {% else %}
+                <span class="badge text-bg-warning text-dark">Not enabled</span>
+              {% endif %}
+            </span>
+          </div>
+          <div class="yv-meta-row">
+            <span class="yv-meta-label">Account status</span>
+            <span class="yv-meta-value">
+              {% if lockout_message %}
+                <span class="badge text-bg-danger">Locked</span>
+              {% else %}
+                <span class="badge text-bg-success">Active</span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
